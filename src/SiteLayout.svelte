@@ -3,6 +3,23 @@
   const links = ['Home', 'Blog', 'Projects', 'About']
 </script>
 
+<div class="collage-bg" aria-hidden="true">
+  <img
+    class="collage-koi"
+    src="/photos/koi-bg.png"
+    alt=""
+    width="2746"
+    height="1908"
+  />
+  <img
+    class="collage-train"
+    src="/photos/train-bg.jpg"
+    alt=""
+    width="2746"
+    height="1908"
+  />
+</div>
+
 <div class="column">
   <header>
     <h1>Ryan's Website</h1>
@@ -20,12 +37,47 @@
 </div>
 
 <style>
+  .collage-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .collage-koi {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transform-origin: top left;
+    transform: translate(-20%, 0) scale(0.88);
+    mix-blend-mode: multiply;
+    user-select: none;
+  }
+
+  .collage-train {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right bottom;
+    clip-path: inset(0 0 0 50%);
+    mix-blend-mode: multiply;
+    user-select: none;
+  }
+
   .column {
     --outer-gap: 16px;
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    width: min(565px, calc(100% - 16px));
+    width: min(var(--column-width), calc(100% - 16px));
     min-height: calc(100svh - 2 * var(--outer-gap));
     margin: var(--outer-gap) auto;
     padding: 24px 16px;

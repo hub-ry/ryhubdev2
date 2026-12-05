@@ -1,7 +1,12 @@
+:root {
+  --column-width: 565px;
+}
+
 body {
   margin: 0;
-  background: #e8e4dc;
+  background: #ffffff;
 }
+
 
 h2,
 .section-title {
