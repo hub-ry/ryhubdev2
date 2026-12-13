@@ -11,13 +11,6 @@
     width="2746"
     height="1908"
   />
-  <img
-    class="collage-train"
-    src="/photos/train-bg.jpg"
-    alt=""
-    width="2746"
-    height="1908"
-  />
 </div>
 
 <div class="column">
@@ -54,18 +47,6 @@
     object-position: center top;
     transform-origin: top left;
     transform: translate(-20%, 0) scale(0.88);
-    mix-blend-mode: multiply;
-    user-select: none;
-  }
-
-  .collage-train {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: right bottom;
-    clip-path: inset(0 0 0 50%);
     mix-blend-mode: multiply;
     user-select: none;
   }
