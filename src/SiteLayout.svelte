@@ -3,15 +3,6 @@
   const links = ['Home', 'Blog', 'Projects', 'About']
 </script>
 
-<div class="collage-bg" aria-hidden="true">
-  <img
-    class="collage-koi"
-    src="/photos/koi-bg.png"
-    alt=""
-    width="2746"
-    height="1908"
-  />
-</div>
 
 <div class="column">
   <header>
@@ -30,31 +21,8 @@
 </div>
 
 <style>
-  .collage-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .collage-koi {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-    transform-origin: top left;
-    transform: translate(-20%, 0) scale(0.88);
-    mix-blend-mode: multiply;
-    user-select: none;
-  }
-
   .column {
     --outer-gap: 16px;
-    position: relative;
-    z-index: 1;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
