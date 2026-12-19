@@ -9,17 +9,17 @@ import displaySrc from './display.frag.glsl?raw'
 export const PATCH = {
   width: 640,
   height: 480,
-  zoom: 1.024,
-  rotate: 0.013,
-  decay: 0.946,
-  feedback: 0.76,
-  camera: 0.09,
-  colorRate: 0.038,
-  chroma: 0.0021,
-  scan: 0.13,
-  bloom: 0.22,
-  noise: 0.018,
-  warmup: 110,
+  zoom: 1.002,
+  rotate: 0.0015,
+  decay: 0.972,
+  feedback: 0.91,
+  camera: 0.16,
+  colorRate: 0.055,
+  chroma: 0.0016,
+  scan: 0.08,
+  bloom: 0.16,
+  noise: 0.016,
+  warmup: 120,
   cameraSrc: '/photos/IMG_1978.jpg',
 }
 
@@ -193,9 +193,9 @@ export function createAnalogPatch(canvas, overrides = {}) {
     if (destroyed) return
     const time = (now - start) / 1000
     const dt = now - last
-    last = now
     // Keep the analog cadence closer to a camera loop than a 144 Hz shader toy.
     if (dt >= 1000 / 36 || reduced.matches) {
+      last = now
       drawFeedback(time, false)
       drawDisplay(time)
     } else {

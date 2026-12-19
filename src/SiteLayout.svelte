@@ -30,13 +30,15 @@
     flex-direction: column;
     box-sizing: border-box;
     width: min(var(--column-width), calc(100% - 16px));
-    min-height: calc(100svh - 2 * var(--outer-gap));
     position: relative;
     z-index: 1;
-    margin: var(--outer-gap) auto;
+    margin: clamp(32px, 8vh, 80px) auto;
     padding: 24px 16px;
-    background: white;
-    box-shadow: 0 0 0 1px rgba(42, 28, 22, 0.22);
+    background: rgba(243, 237, 228, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #1c1917;
+    box-shadow: 0 0 48px rgba(8, 7, 7, 0.5), 0 0 0 1px rgba(243, 237, 228, 0.22);
   }
 
   header {
@@ -60,7 +62,7 @@
   }
 
   footer {
-    margin-top: auto;
+    margin-top: 28px;
     font: 12px/1.4 Arial, sans-serif;
     text-align: center;
     color: #555;

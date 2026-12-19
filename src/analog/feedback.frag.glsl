@@ -17,15 +17,32 @@ uniform float uCamera;
 uniform float uColorRate;
 
 float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.23);
   return fract(p.x * p.y);
 }
 
-vec2 rotate2(vec2 p, float a) {
-  float s = sin(a);
-  float c = cos(a);
-  return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float amp = 0.5;
+  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+  for (int i = 0; i < 4; i++) {
+    v += amp * vnoise(p);
+    p = rot * p * 2.03 + vec2(17.1, 31.7);
+    amp *= 0.5;
+  }
+  return v;
 }
 
 float luma(vec3 c) {
@@ -57,20 +74,20 @@ vec3 hueDrift(vec3 c, float turns) {
   return yiq2rgb(vec3(yiq.x, iq));
 }
 
-// Analog Colorama stations: wine, oxide, amber, dirty gold, olive, dusk, faded magenta.
+// Painterly analog colorizer: obsidian, moss, oxidized teal, ochre, rust, plum, slate.
 vec3 palette(float t) {
   t = fract(t);
-  vec3 c0 = vec3(0.07, 0.04, 0.08);
-  vec3 c1 = vec3(0.55, 0.08, 0.12);
-  vec3 c2 = vec3(0.86, 0.28, 0.10);
-  vec3 c3 = vec3(0.90, 0.70, 0.28);
-  vec3 c4 = vec3(0.22, 0.52, 0.24);
-  vec3 c5 = vec3(0.10, 0.22, 0.58);
-  vec3 c6 = vec3(0.62, 0.18, 0.42);
-  vec3 c7 = vec3(0.92, 0.84, 0.70);
+  vec3 c0 = vec3(0.05, 0.05, 0.06);
+  vec3 c1 = vec3(0.11, 0.17, 0.15);
+  vec3 c2 = vec3(0.15, 0.31, 0.28);
+  vec3 c3 = vec3(0.45, 0.36, 0.20);
+  vec3 c4 = vec3(0.48, 0.21, 0.15);
+  vec3 c5 = vec3(0.27, 0.13, 0.25);
+  vec3 c6 = vec3(0.11, 0.16, 0.30);
+  vec3 c7 = vec3(0.05, 0.05, 0.06);
   float x = t * 7.0;
   float i = floor(x);
-  float f = fract(x);
+  float f = smoothstep(0.0, 1.0, fract(x));
   vec3 a = c0;
   vec3 b = c1;
   if (i < 0.5) { a = c0; b = c1; }
@@ -83,96 +100,75 @@ vec3 palette(float t) {
   return mix(a, b, f);
 }
 
-vec3 colorize(float y, float phase) {
-  float bands = floor(clamp(y, 0.0, 0.999) * 8.0) / 8.0;
-  float keyed = mix(y, bands, 0.28);
-  vec3 mapped = palette(keyed * 0.94 + phase);
-  return mix(mapped, vec3(y * 0.85 + 0.08), 0.10);
-}
-
 vec3 samplePrev(vec2 uv) {
-  vec2 px = 1.15 / uRes;
-  vec3 c = texture(uPrev, uv).rgb * 0.40;
-  c += texture(uPrev, uv + vec2(px.x, 0.0)).rgb * 0.15;
-  c += texture(uPrev, uv - vec2(px.x, 0.0)).rgb * 0.15;
-  c += texture(uPrev, uv + vec2(0.0, px.y)).rgb * 0.15;
-  c += texture(uPrev, uv - vec2(0.0, px.y)).rgb * 0.15;
+  vec2 px = 1.35 / uRes;
+  vec3 c = texture(uPrev, clamp(uv, 0.002, 0.998)).rgb * 0.36;
+  c += texture(uPrev, clamp(uv + vec2(px.x, 0.0), 0.002, 0.998)).rgb * 0.16;
+  c += texture(uPrev, clamp(uv - vec2(px.x, 0.0), 0.002, 0.998)).rgb * 0.16;
+  c += texture(uPrev, clamp(uv + vec2(0.0, px.y), 0.002, 0.998)).rgb * 0.16;
+  c += texture(uPrev, clamp(uv - vec2(0.0, px.y), 0.002, 0.998)).rgb * 0.16;
   return c;
 }
 
 void main() {
   vec2 uv = vUv;
   vec2 aspect = vec2(uRes.x / uRes.y, 1.0);
-  vec2 p = (uv - 0.5) * aspect;
+  vec2 p = (uv - 0.5) * aspect * 2.4;
 
-  float lfoA = sin(uTime * 0.173);
-  float lfoB = sin(uTime * 0.097 + 1.4);
-  float lfoC = sin(uTime * 0.061 + 0.7);
-  float lfoD = sin(uTime * 0.241 + 2.2);
+  float t = uTime * 0.12;
 
-  // Camera-pointed-at-monitor transform: zoom-in, slow roll, wandering origin.
-  float zoom = uZoom + 0.006 * lfoA;
-  float ang = uRotate + 0.007 * lfoB;
-  vec2 drift = 0.014 * vec2(lfoC, lfoD * 0.65);
-  vec2 fuv = rotate2((uv - 0.5 - drift) * aspect, ang) / zoom;
-  fuv = fuv / aspect + 0.5;
+  // Nested domain warping: fluid, asymmetric, zero radial symmetry.
+  vec2 q = vec2(
+    fbm(p + vec2(0.0, 0.0) + t * vec2(0.45, -0.32)),
+    fbm(p + vec2(5.2, 1.3) + t * vec2(-0.38, 0.41))
+  );
+  vec2 r = vec2(
+    fbm(p + 2.6 * q + vec2(1.7, 9.2) + t * vec2(0.28, 0.22)),
+    fbm(p + 2.6 * q + vec2(8.3, 2.8) - t * vec2(0.24, 0.35))
+  );
 
-  // Occasional sync slip inside the loop, so the tunnel itself tears.
-  float slipGate = step(0.982, hash21(vec2(floor(uTime * 2.4), floor(uv.y * 36.0))));
-  fuv.x += slipGate * (hash21(vec2(uv.y * 18.0, uTime)) - 0.5) * 0.035;
-  fuv.y += 0.0016 * sin(uv.x * 42.0 + uTime * 1.7) * lfoA;
+  // Advect previous frame gently along the abstract flow field.
+  vec2 flow = (r - 0.5) * 0.010;
+  vec2 fuv = (uv - 0.5) / uZoom + 0.5 - flow;
 
   vec3 prev = samplePrev(fuv);
-  prev = hueDrift(prev, 0.003 + 0.002 * lfoB);
+  prev = hueDrift(prev, 0.002 + 0.0015 * sin(uTime * 0.11));
   float prevY = clamp(luma(prev) * uDecay, 0.0, 0.92);
 
+  // Live architectural camera key from /photos/IMG_1978.jpg (edges + luma structure).
   vec3 cam = texture(uCam, uv).rgb;
   float camY = luma(cam);
   float camEdge = abs(camY - luma(texture(uCam, uv + vec2(1.6 / uRes.x, 0.0)).rgb));
   camEdge += abs(camY - luma(texture(uCam, uv + vec2(0.0, 1.6 / uRes.y)).rgb));
+  float camKey = smoothstep(0.18, 0.85, camY);
+  float camSignal = clamp(camEdge * 3.8 + camY * 0.38, 0.0, 1.0);
 
-  // Patch oscillators: hard-ish radial rings, a slower ring bank, weak raster.
-  float r = length(p);
-  float rings = 0.5 + 0.5 * sin(r * 52.0 - uTime * 1.2 + lfoC * 0.8);
-  float ringsHard = smoothstep(0.42, 0.58, fract(r * 9.5 - uTime * 0.18));
-  float rings2 = 0.5 + 0.5 * sin(r * 18.0 + uTime * 0.4);
-  float raster = 0.5 + 0.5 * sin((uv.y + 0.03 * lfoB) * 110.0);
-  float osc = mix(rings, ringsHard, 0.26);
-  osc = mix(osc, rings2, 0.24);
-  osc = mix(osc, raster, 0.07);
-
-  // Photo is the live camera: edges and a faint key, not a wallpaper.
-  float camKey = smoothstep(0.2, 0.85, camY);
-  float camSignal = clamp(camEdge * 3.4, 0.0, 1.0);
-  camSignal = mix(camSignal, camY, 0.28);
+  // Abstract domain-warped signal.
+  float field = fbm(p + 2.8 * r);
+  float ridge = 1.0 - abs(field * 2.0 - 1.0);
+  float sig = smoothstep(0.18, 0.88, mix(field, ridge, 0.42));
 
   float y;
   if (uSeed > 0.5) {
-    y = mix(osc, camSignal, 0.32);
+    y = mix(sig, camSignal, 0.42);
   } else {
-    y = mix(osc, prevY, uFeedback);
-    y = mix(y, camSignal, uCamera * (0.4 + 0.6 * camKey));
-    y += camEdge * 0.10;
+    y = mix(sig, prevY, uFeedback);
+    y = mix(y, camSignal, uCamera * (0.45 + 0.55 * camKey));
+    y += camEdge * 0.14;
   }
-
   y = clamp(y, 0.0, 1.0);
-  float phase = 0.18 + uTime * uColorRate + 0.06 * lfoA;
-  vec3 col = colorize(y, phase);
-  vec3 camCol = colorize(camSignal, phase + 0.09);
 
-  // Colorizer changes hue, not gain. Matching luma keeps the loop from running hot.
-  col *= y / max(luma(col), 0.04);
-  camCol *= camSignal / max(luma(camCol), 0.04);
+  float contour = floor(y * 9.0) / 9.0;
+  float keyed = mix(y, contour, 0.12);
+  float phase = 0.08 + uTime * uColorRate + 0.12 * q.x;
+  vec3 col = palette(keyed * 0.78 + phase);
+  vec3 camCol = palette(camSignal * 0.78 + phase + 0.10);
 
-  // Re-inject previous chroma and a faint camera ghost so generations smear like phosphor.
   if (uSeed < 0.5) {
-    col = mix(col, prev, 0.18);
-    col = mix(col, camCol, 0.035 + 0.025 * camKey);
+    col = mix(col, prev, 0.34);
+    col = mix(col, camCol, 0.07 + 0.06 * camKey);
   }
 
-  float outY = luma(col);
-  col *= clamp(y / max(outY, 0.04), 0.72, 1.18);
-  col = col / (1.0 + col * 0.10);
-
+  col *= 0.86;
   fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
