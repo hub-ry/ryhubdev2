@@ -115,7 +115,7 @@ void main() {
   vec2 aspect = vec2(uRes.x / uRes.y, 1.0);
   vec2 p = (uv - 0.5) * aspect * 2.4;
 
-  float t = uTime * 0.12;
+  float t = uTime * 0.042;
 
   // Nested domain warping: fluid, asymmetric, zero radial symmetry.
   vec2 q = vec2(
@@ -128,11 +128,11 @@ void main() {
   );
 
   // Advect previous frame gently along the abstract flow field.
-  vec2 flow = (r - 0.5) * 0.010;
+  vec2 flow = (r - 0.5) * 0.0040;
   vec2 fuv = (uv - 0.5) / uZoom + 0.5 - flow;
 
   vec3 prev = samplePrev(fuv);
-  prev = hueDrift(prev, 0.002 + 0.0015 * sin(uTime * 0.11));
+  prev = hueDrift(prev, 0.0007 + 0.0005 * sin(uTime * 0.05));
   float prevY = clamp(luma(prev) * uDecay, 0.0, 0.92);
 
   // Live architectural camera key from /photos/IMG_1978.jpg (edges + luma structure).

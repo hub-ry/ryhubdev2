@@ -30,8 +30,8 @@ void main() {
   uv += vc * dot(vc, vc) * 0.010;
 
   // Gentle analog horizontal drift, no distracting screen-wide snaps.
-  float wave = sin(uv.y * 22.0 + uTime * 0.85) * 0.0010;
-  wave += sin(uv.y * 7.0 - uTime * 0.35) * 0.0007;
+  float wave = sin(uv.y * 22.0 + uTime * 0.36) * 0.0008;
+  wave += sin(uv.y * 7.0 - uTime * 0.16) * 0.0005;
   uv.x += wave;
 
   float chroma = uChroma * (1.0 + 0.2 * sin(uTime * 0.25));
