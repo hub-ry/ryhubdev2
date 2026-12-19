@@ -1,8 +1,11 @@
 <script>
+  import AnalogFeedback from './AnalogFeedback.svelte'
+
   let { children, page } = $props()
   const links = ['Home', 'Blog', 'Projects', 'About']
 </script>
 
+<AnalogFeedback />
 
 <div class="column">
   <header>
@@ -28,9 +31,12 @@
     box-sizing: border-box;
     width: min(var(--column-width), calc(100% - 16px));
     min-height: calc(100svh - 2 * var(--outer-gap));
+    position: relative;
+    z-index: 1;
     margin: var(--outer-gap) auto;
     padding: 24px 16px;
     background: white;
+    box-shadow: 0 0 0 1px rgba(42, 28, 22, 0.22);
   }
 
   header {
