@@ -54,4 +54,9 @@
   article :global(pre) {
     overflow: auto;
   }
+
+  article :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
 </style>
