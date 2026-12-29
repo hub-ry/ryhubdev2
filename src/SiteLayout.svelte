@@ -109,8 +109,12 @@
     box-shadow: 0 0 48px rgba(8, 7, 7, 0.5), 0 0 0 1px rgba(243, 237, 228, 0.22);
   }
 
+  :global(html:not(.dark)) .column.plain {
+    box-shadow: 0 3px 12px rgb(45 36 25 / 22%);
+  }
+
   .column.plain {
-    background: var(--paper, #f3ede4);
+    background: var(--paper, #fff);
     padding: clamp(16px, 4vw, 30px);
     line-height: 1.45;
     box-shadow: none;
