@@ -134,7 +134,7 @@
   }
 
   .post-date {
-    color: #6b6b6b;
+    color: var(--muted, #6b6b6b);
     white-space: nowrap;
   }
 

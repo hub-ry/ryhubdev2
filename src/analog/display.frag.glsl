@@ -8,7 +8,6 @@ uniform sampler2D uFrame;
 uniform vec2 uRes;
 uniform float uTime;
 uniform float uChroma;
-uniform float uScan;
 uniform float uBloom;
 uniform float uNoise;
 
@@ -47,9 +46,6 @@ void main() {
   bloom += sampleFrame(uv - vec2(0.0, px.y));
   bloom *= 0.25;
   col += max(bloom - 0.36, 0.0) * uBloom;
-
-  float scan = 1.0 - uScan * (0.5 + 0.5 * sin(uv.y * uRes.y * 3.14159265));
-  col *= scan;
 
   float vig = 1.0 - 0.30 * dot(vc, vc);
   col *= vig;

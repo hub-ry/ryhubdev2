@@ -2,9 +2,22 @@
   --column-width: 565px;
 }
 
+:root.dark {
+  color-scheme: dark;
+  --ground: #04082b;
+}
+
+.dark .plain {
+  --paper: #151515;
+  --text: #eee;
+  --muted: #ccc;
+  --link: #94baff;
+  --visited: #d8acff;
+}
+
 body {
   margin: 0;
-  background: #1a1210;
+  background: var(--ground, #eee9df);
 }
 
 
@@ -26,10 +39,32 @@ h2,
 }
 
 a[href] {
-  color: #0000ee;
+  color: var(--link, #0000ee);
   text-decoration: underline;
 }
 
 a[href].visited {
-  color: #191970;
+  color: var(--visited, #191970);
+}
+
+.column.plain :is(header, h2, .section-title, footer) {
+  text-align: left;
+}
+
+.column.plain :is(h1, nav, footer) {
+  font-family: inherit;
+}
+
+.column.plain nav {
+  justify-content: start;
+  font-size: 1em;
+  text-transform: none;
+}
+
+.column.plain footer {
+  font-size: 0.9em;
+}
+
+.column.plain .home-photo {
+  width: 100%;
 }

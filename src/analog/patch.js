@@ -16,7 +16,6 @@ export const PATCH = {
   camera: 0.16,
   colorRate: 0.020,
   chroma: 0.0016,
-  scan: 0.08,
   bloom: 0.16,
   noise: 0.016,
   warmup: 120,
@@ -120,7 +119,7 @@ export function createAnalogPatch(canvas, overrides = {}) {
     'uZoom', 'uRotate', 'uDecay', 'uFeedback', 'uCamera', 'uColorRate',
   ])
   const displayU = uniforms(gl, displayProg, [
-    'uFrame', 'uRes', 'uTime', 'uChroma', 'uScan', 'uBloom', 'uNoise',
+    'uFrame', 'uRes', 'uTime', 'uChroma', 'uBloom', 'uNoise',
   ])
 
   const targets = [makeTarget(gl, cfg.width, cfg.height), makeTarget(gl, cfg.width, cfg.height)]
@@ -183,7 +182,6 @@ export function createAnalogPatch(canvas, overrides = {}) {
     gl.uniform2f(displayU.uRes, cfg.width, cfg.height)
     gl.uniform1f(displayU.uTime, time)
     gl.uniform1f(displayU.uChroma, cfg.chroma)
-    gl.uniform1f(displayU.uScan, cfg.scan)
     gl.uniform1f(displayU.uBloom, cfg.bloom)
     gl.uniform1f(displayU.uNoise, cfg.noise)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
