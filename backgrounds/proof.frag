@@ -77,7 +77,7 @@ void main(){
   if(id==10){
     vec2 q = vec2(x*0.92 + 0.05*n, y*0.92 - 0.04*n), d = vec2(0.018, -0.013) + 0.004*vec2(cos(a*0.3), sin(a*0.3));
     float w = noise(p*6.8 + n*1.5)*0.5 + noise(p*2.6 - vec2(a*0.03, a*0.02))*0.5;
-    v = clamp(smoothstep(0.24, 0.76, abs(x) + 0.22*x*y + 0.45*w - 0.16) * smoothstep(0.12, 0.88, (light(q - d) - light(q + d))*2.4 + (1.0 - light(q))*0.55 + 0.32*w) + (g - 0.5)*0.07, 0.0, 1.0);
+    v = clamp(smoothstep(0.12, 0.88, (light(q - d) - light(q + d))*2.4 + (1.0 - light(q))*0.55 + 0.32*w) + (g - 0.5)*0.07, 0.0, 1.0);
   }
 
   // Bromoil Ink | 2 | #e9e0d1 | #1f1714
